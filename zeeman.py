@@ -120,8 +120,8 @@ class ZSpec(object):
 		crval1 = hdr1['CRVAL1']; crval2 = hdr2['CRVAL1']
 		crpix1 = hdr1['CRPIX1']; crpix2 = hdr2['CRPIX1']
 		cdelt1 = hdr1['CDELT1']; cdelt2 = hdr2['CDELT1']
-		wl1 = crval1 + (np.arange(npix1) - crpix1 + 1) * cdelt1
-		wl2 = crval2 + (np.arange(npix2) - crpix2 + 1) * cdelt2
+		wl1 = crval1 + (np.arange(npix1) - crpix1) * cdelt1
+		wl2 = crval2 + (np.arange(npix2) - crpix2) * cdelt2
 		if hdr1['NAXIS'] == 3:
 			r1 = hdu1[0].data[0, 0, :]
 		elif hdr1['NAXIS'] == 1:
@@ -218,13 +218,13 @@ class ZSpec(object):
 		nn, bins, _ = ax_c.hist(Be_cog, nbins, color='#75bbfd', density=True, histtype='bar', align='mid', alpha=0.7)
 		pdf1 = norm.pdf(bins, mean_be_cog, sigma_be_cog)
 		ax_c.plot(bins, pdf1, 'k--', linewidth=2)
-		ax_c.set_xlabel(r"$B_\mathrm{e}$(COG), G",  fontsize=fontsize)
+		ax_c.set_xlabel(r"$B_\mathrm{z}$(COG) (G)",  fontsize=fontsize)
 		ax_c.set_ylabel(r"Frequency", fontsize=fontsize)
 		ax1_c = fig_c.add_subplot(1,2,2)
 		nn, bins, _ = ax1_c.hist(Be_gs, nbins, color='#ff796c', density=True, histtype='bar', align='mid', alpha=0.7)
 		pdf1 = norm.pdf(bins, mean_be_gauss, sigma_be_cog)
 		ax1_c.plot(bins, pdf1, 'k--', linewidth=2)
-		ax1_c.set_xlabel(r"$B_\mathrm{e}$(gaussian), G",  fontsize=fontsize)
+		ax1_c.set_xlabel(r"$B_\mathrm{z}$(gaussian) (G)",  fontsize=fontsize)
 		ax1_c.set_ylabel(r"Frequency", fontsize=11)
 		fig_c.savefig(report_fh+".positional.distrib.pdf", dpi=250)
 		# Visualization.Regression
@@ -238,13 +238,13 @@ class ZSpec(object):
 		ax2_r.tick_params(axis='both', direction='in')
 		ax2_r.xaxis.set_ticks_position('both')
 		ax2_r.yaxis.set_ticks_position('both')
-		ax1_r.set_title(rf"$<B_z> =\, {b:.0f}\,\pm\,{sigma_b:.0f}$ G, $\chi^2 =\, {chisq:.1f}$")
+		ax1_r.set_title(rf"$\langle B_z\rangle =\, {b:.0f}\,\pm\,{sigma_b:.0f}$ (G), $\chi^2 =\, {chisq:.1f}$")
 		ax1_r.set_xlabel(r'$-4.67\cdot10^{-13} g_{eff} \lambda^2 \frac{1}{I} \frac{\mathrm{d}I}{\mathrm{d}\lambda}$')
 		ax1_r.set_ylabel(r'$V/I$')
 		ax1_r.plot(fld_factor, v_stockes, marker='s', ms=0.8, color='#5cac2d', ls='')
 		ax1_r.errorbar(fld_factor, v_stockes, yerr=sigma_y, ecolor='#96ae8d', elinewidth=0.8, fmt="none", markeredgewidth=0)
 		ax1_r.plot(fld_factor, b * fld_factor + a, color='#0504aa', lw=1, ls='-')
-		ax2_r.set_xlabel(r"$\lambda,\, \mathrm{\AA}$")
+		ax2_r.set_xlabel(r"$\lambda\, (\mathrm{\AA})$")
 		ax2_r.set_ylabel(r"$I,\, V/I\cdot5+1.05$")
 		ax2_r.plot(self.wli, self.istockes, ls='-', color='#be0119', lw=0.8)
 		ax2_r.plot(self.wli, self.vstockes*5 + 1.05, ls='-', color='#5cac2d', lw=0.8)
@@ -467,7 +467,7 @@ class Graphics(object):
 		self.ax1.yaxis.set_ticks_position('both')
 		self.lc = 0
 		plt.subplots_adjust(bottom=0.35)
-		self.ax1.set_xlabel('Wavelength, Angstroms')
+		self.ax1.set_xlabel('Wavelength (Å)')
 		self.ax1.set_ylabel('Residual intensity')
 		if mask == "":
 			# Widgets
@@ -609,6 +609,8 @@ class Graphics(object):
 		self.ax1.plot(self.wli, self.ri1, lw=1.1, marker='.', ms=1.2, color='#fc5a50')
 		self.ax1.plot(self.wli, self.ri2, lw=1.1, marker='.', ms=1.2, color='#069af3')
 		self.ax1.set_xlim([self.wli[0]-1., self.wli[-1]+1.])
+		self.ax1.set_xlabel('Wavelength (Å)')
+		self.ax1.set_ylabel('Residual intensity')
 		if mask == "":
 			self.slider_width.reset()
 			self.slider_shift.reset()
@@ -621,7 +623,7 @@ class Graphics(object):
 			np.savetxt(fh, self.line.res.transpose(), fmt='%10.4f')
 			self.line.close()
 			print("...saved")
-			self.ax1.text((self.line.gcent1 + self.line.gcent2)/2, min(min(self.line.func1), min(self.line.func2)) - 0.06, 'S', ha='center')
+			self.ax1.text((self.line.gcent1 + self.line.gcent2)/2, min(min(self.line.func1), min(self.line.func2)) - 0.06, 'S', ha='center', clip_on=True)
 			self.wl_msk = np.append(self.wl_msk, np.mean(self.line.wl))
 			self.dwl_msk = np.append(self.dwl_msk, np.mean(self.line.wl)-self.line.wl[0])
 		else:
